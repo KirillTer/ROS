@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>fastlivo_rover_bringup</name>
+  <version>0.1.0</version>
+  <description>Launch + config for FAST-LIVO2 running on the PX4/gz rover.</description>
+  <maintainer email="dev@local.invalid">Local</maintainer>
+  <license>BSD</license>
+
+  <buildtool_depend>catkin</buildtool_depend>
+  <exec_depend>fast_livo</exec_depend>
+  <exec_depend>gz_tcp_recv</exec_depend>
+  <exec_depend>rviz</exec_depend>
+</package>

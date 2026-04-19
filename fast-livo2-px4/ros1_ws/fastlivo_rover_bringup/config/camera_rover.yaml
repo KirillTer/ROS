@@ -1,0 +1,20 @@
+# Pinhole intrinsics for gpu camera_front in rover_ackermann_livo/model.sdf.
+#
+# gz perspective camera: fx = width / (2 * tan(HFOV/2)).
+# With width=640, HFOV=80deg=1.3962634rad: fx = 640 / (2*tan(40deg))
+#                                             = 640 / (2*0.8391) = 381.36
+# Square pixels => fy = fx. Principal point centered.
+# Noise is Gaussian RGB (stddev 0.005); no lens distortion in the gz model.
+
+cam_model: Pinhole
+cam_width: 640
+cam_height: 480
+scale: 1.0
+cam_fx: 381.36
+cam_fy: 381.36
+cam_cx: 320.0
+cam_cy: 240.0
+cam_d0: 0.0
+cam_d1: 0.0
+cam_d2: 0.0
+cam_d3: 0.0

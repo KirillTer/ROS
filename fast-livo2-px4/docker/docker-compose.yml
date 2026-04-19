@@ -1,0 +1,51 @@
+# Single-container stack: gz-sim Garden + FAST-LIVO2 + gz_ros1_bridge.
+#
+# PX4 was originally part of this image but had to be dropped: PX4 main
+# needs Gazebo Harmonic (gz-transport13+), which is not packaged for the
+# Ubuntu 20.04 base that ROS Noetic requires. The rover is instead driven
+# directly via gz topic commands from drive_rover.sh.
+#
+# Usage:
+#   docker compose build
+#   docker compose up -d
+#   docker compose exec fastlivo /ws/src/fastlivo_rover_bringup/scripts/start_sim.sh   # terminal 1
+#   docker compose exec fastlivo /ws/src/fastlivo_rover_bringup/scripts/start_fastlivo.sh  # terminal 2
+#   docker compose exec fastlivo /ws/src/fastlivo_rover_bringup/scripts/drive_rover.sh     # terminal 3
+
+services:
+  fastlivo:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: fastlivo-rover:noetic
+    platform: linux/arm64
+    tty: true
+    stdin_open: true
+    # Port mappings disabled by default — uncomment if Foxglove/rviz need
+    # to reach the container from the Mac host:
+    # ports:
+    #   - "8765:8765/tcp"     # foxglove_bridge
+    environment:
+      ROS_HOSTNAME: localhost
+      ROS_MASTER_URI: http://localhost:11311
+      REBUILD: "${REBUILD:-0}"
+    volumes:
+      - ../ros1_ws/gz_ros1_bridge:/ws/src/gz_ros1_bridge
+      - ../ros1_ws/fastlivo_rover_bringup:/ws/src/fastlivo_rover_bringup
+      # Our forked rover model + world, overlaid into the PX4-main models
+      # dir on the host so that mesh URIs like model://rover_ackermann/...
+      # resolve (PX4 main contains the base rover_ackermann model).
+      - ../models/rover_ackermann_livo:/root/PX4-Autopilot/Tools/simulation/gz/models/rover_ackermann_livo:ro
+      - ../worlds/rover_livo.sdf:/root/PX4-Autopilot/Tools/simulation/gz/worlds/rover_livo.sdf:ro
+      # The rest of the PX4-main models dir is bind-mounted from the user's
+      # host PX4 tree (it has rover_ackermann + meshes we inherit from).
+      - ../../PX4-Autopilot/Tools/simulation/gz/models:/host_px4_models:ro
+      # Persist the catkin build between runs.
+      - fastlivo-build:/ws/build
+      - fastlivo-devel:/ws/devel
+    working_dir: /ws
+    command: sleep infinity
+
+volumes:
+  fastlivo-build:
+  fastlivo-devel:

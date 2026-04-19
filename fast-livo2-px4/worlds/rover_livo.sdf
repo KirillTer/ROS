@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sdf version="1.9">
+  <world name="rover_livo">
+    <!-- Required system plugins. Sensors-system renders camera/gpu_lidar;
+         scene-broadcaster feeds the GUI. The stock PX4 rover.sdf omits these,
+         so the forked world adds them explicitly. -->
+    <!-- Use bullet-featherstone physics to dodge an ODE collision-space
+         assertion that fires with this rover's Ackermann joints on
+         gz-sim 7 (Garden). See README for the full story. -->
+    <plugin filename="gz-sim-physics-system"           name="gz::sim::systems::Physics">
+      <engine>
+        <filename>gz-physics-bullet-featherstone-plugin</filename>
+      </engine>
+    </plugin>
+    <plugin filename="gz-sim-user-commands-system"     name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-sensors-system"           name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin filename="gz-sim-imu-system"               name="gz::sim::systems::Imu"/>
+    <plugin filename="gz-sim-air-pressure-system"      name="gz::sim::systems::AirPressure"/>
+    <plugin filename="gz-sim-magnetometer-system"      name="gz::sim::systems::Magnetometer"/>
+    <plugin filename="gz-sim-navsat-system"            name="gz::sim::systems::NavSat"/>
+
+    <physics type="ode">
+      <max_step_size>0.002</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+      <real_time_update_rate>500</real_time_update_rate>
+    </physics>
+    <gravity>0 0 -9.8</gravity>
+    <magnetic_field>6e-06 2.3e-05 -4.2e-05</magnetic_field>
+    <atmosphere type="adiabatic"/>
+    <scene>
+      <grid>true</grid>
+      <ambient>0.4 0.4 0.4 1</ambient>
+      <background>0.7 0.7 0.7 1</background>
+      <shadows>true</shadows>
+    </scene>
+    <spherical_coordinates>
+      <surface_model>EARTH_WGS84</surface_model>
+      <world_frame_orientation>ENU</world_frame_orientation>
+      <latitude_deg>47.397971057728974</latitude_deg>
+      <longitude_deg> 8.546163739800146</longitude_deg>
+      <elevation>0</elevation>
+    </spherical_coordinates>
+
+    <light name="sunUTC" type="directional">
+      <pose>0 0 500 0 -0 0</pose>
+      <cast_shadows>true</cast_shadows>
+      <intensity>1</intensity>
+      <direction>0.001 0.625 -0.78</direction>
+      <diffuse>0.904 0.904 0.904 1</diffuse>
+      <specular>0.271 0.271 0.271 1</specular>
+      <attenuation>
+        <range>2000</range>
+        <linear>0</linear>
+        <constant>1</constant>
+        <quadratic>0</quadratic>
+      </attenuation>
+    </light>
+
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <plane><normal>0 0 1</normal><size>1 1</size></plane>
+          </geometry>
+          <surface>
+            <friction><ode><mu>2</mu><mu2>2</mu2></ode></friction>
+            <bounce/>
+            <contact>
+              <collide_bitmask>65535</collide_bitmask>
+              <ode><min_depth>0.005</min_depth><kp>1e8</kp></ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <plane><normal>0 0 1</normal><size>400 400</size></plane>
+          </geometry>
+          <material>
+            <!-- Use a textured diffuse via PBR; flat color gives FAST-LIVO2 zero features on the floor. -->
+            <ambient>0.3 0.3 0.3 1</ambient>
+            <diffuse>0.5 0.5 0.5 1</diffuse>
+            <specular>0.01 0.01 0.01 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Structured obstacles: a grid of boxes / cylinders laid out in a ~25 m square.
+         Purpose: give FAST-LIVO2 LiDAR returns above the ground plane and camera
+         features (colored walls) while the rover drives around. -->
+    <model name="wall_n"><static>true</static><pose>0 12 1 0 0 0</pose><link name="l">
+      <visual name="v"><geometry><box><size>24 0.2 2</size></box></geometry>
+        <material><diffuse>0.9 0.3 0.3 1</diffuse></material></visual>
+      <collision name="c"><geometry><box><size>24 0.2 2</size></box></geometry></collision>
+    </link></model>
+    <model name="wall_s"><static>true</static><pose>0 -12 1 0 0 0</pose><link name="l">
+      <visual name="v"><geometry><box><size>24 0.2 2</size></box></geometry>
+        <material><diffuse>0.3 0.9 0.3 1</diffuse></material></visual>
+      <collision name="c"><geometry><box><size>24 0.2 2</size></box></geometry></collision>
+    </link></model>
+    <model name="wall_e"><static>true</static><pose>12 0 1 0 0 1.5707963</pose><link name="l">
+      <visual name="v"><geometry><box><size>24 0.2 2</size></box></geometry>
+        <material><diffuse>0.3 0.3 0.9 1</diffuse></material></visual>
+      <collision name="c"><geometry><box><size>24 0.2 2</size></box></geometry></collision>
+    </link></model>
+    <model name="wall_w"><static>true</static><pose>-12 0 1 0 0 1.5707963</pose><link name="l">
+      <visual name="v"><geometry><box><size>24 0.2 2</size></box></geometry>
+        <material><diffuse>0.9 0.9 0.3 1</diffuse></material></visual>
+      <collision name="c"><geometry><box><size>24 0.2 2</size></box></geometry></collision>
+    </link></model>
+
+    <model name="pillar_1"><static>true</static><pose>4 3 1 0 0 0</pose><link name="l">
+      <visual name="v"><geometry><cylinder><radius>0.3</radius><length>2</length></cylinder></geometry>
+        <material><diffuse>0.7 0.5 0.2 1</diffuse></material></visual>
+      <collision name="c"><geometry><cylinder><radius>0.3</radius><length>2</length></cylinder></geometry></collision>
+    </link></model>
+    <model name="pillar_2"><static>true</static><pose>-4 -3 1 0 0 0</pose><link name="l">
+      <visual name="v"><geometry><cylinder><radius>0.3</radius><length>2</length></cylinder></geometry>
+        <material><diffuse>0.2 0.6 0.7 1</diffuse></material></visual>
+      <collision name="c"><geometry><cylinder><radius>0.3</radius><length>2</length></cylinder></geometry></collision>
+    </link></model>
+    <model name="pillar_3"><static>true</static><pose>-5 5 1 0 0 0</pose><link name="l">
+      <visual name="v"><geometry><cylinder><radius>0.3</radius><length>2</length></cylinder></geometry>
+        <material><diffuse>0.5 0.2 0.7 1</diffuse></material></visual>
+      <collision name="c"><geometry><cylinder><radius>0.3</radius><length>2</length></cylinder></geometry></collision>
+    </link></model>
+    <model name="pillar_4"><static>true</static><pose>6 -6 1 0 0 0</pose><link name="l">
+      <visual name="v"><geometry><cylinder><radius>0.3</radius><length>2</length></cylinder></geometry>
+        <material><diffuse>0.4 0.8 0.4 1</diffuse></material></visual>
+      <collision name="c"><geometry><cylinder><radius>0.3</radius><length>2</length></cylinder></geometry></collision>
+    </link></model>
+
+    <model name="box_a"><static>true</static><pose>2 -5 0.5 0 0 0.3</pose><link name="l">
+      <visual name="v"><geometry><box><size>1 1 1</size></box></geometry>
+        <material><diffuse>0.9 0.6 0.1 1</diffuse></material></visual>
+      <collision name="c"><geometry><box><size>1 1 1</size></box></geometry></collision>
+    </link></model>
+    <model name="box_b"><static>true</static><pose>-3 4 0.75 0 0 -0.6</pose><link name="l">
+      <visual name="v"><geometry><box><size>1.5 0.8 1.5</size></box></geometry>
+        <material><diffuse>0.1 0.6 0.9 1</diffuse></material></visual>
+      <collision name="c"><geometry><box><size>1.5 0.8 1.5</size></box></geometry></collision>
+    </link></model>
+    <model name="box_c"><static>true</static><pose>7 1 0.5 0 0 1.1</pose><link name="l">
+      <visual name="v"><geometry><box><size>1 1 1</size></box></geometry>
+        <material><diffuse>0.8 0.2 0.5 1</diffuse></material></visual>
+      <collision name="c"><geometry><box><size>1 1 1</size></box></geometry></collision>
+    </link></model>
+  </world>
+</sdf>

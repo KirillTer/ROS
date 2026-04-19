@@ -1,0 +1,72 @@
+[submodule "PX4-Autopilot"]
+	path = PX4-Autopilot
+	url = https://github.com/PX4/PX4-Autopilot.git
+	branch = main
+[submodule "PX4-gazebo-models"]
+	path = PX4-gazebo-models
+	url = https://github.com/PX4/PX4-gazebo-models.git
+	branch = main
+[submodule "workspace/src/gz-cmake"]
+	path = workspace/src/gz-cmake
+	url = https://github.com/gazebosim/gz-cmake
+	branch = gz-cmake3
+[submodule "workspace/src/gz-common"]
+	path = workspace/src/gz-common
+	url = https://github.com/gazebosim/gz-common
+	branch = gz-common5
+[submodule "workspace/src/gz-fuel-tools"]
+	path = workspace/src/gz-fuel-tools
+	url = https://github.com/gazebosim/gz-fuel-tools
+	branch = gz-fuel-tools8
+[submodule "workspace/src/gz-gui"]
+	path = workspace/src/gz-gui
+	url = https://github.com/gazebosim/gz-gui
+	branch = gz-gui7
+[submodule "workspace/src/gz-launch"]
+	path = workspace/src/gz-launch
+	url = https://github.com/gazebosim/gz-launch
+	branch = gz-launch6
+[submodule "workspace/src/gz-math"]
+	path = workspace/src/gz-math
+	url = https://github.com/gazebosim/gz-math
+	branch = gz-math7
+[submodule "workspace/src/gz-msgs"]
+	path = workspace/src/gz-msgs
+	url = https://github.com/gazebosim/gz-msgs
+	branch = gz-msgs9
+[submodule "workspace/src/gz-physics"]
+	path = workspace/src/gz-physics
+	url = https://github.com/gazebosim/gz-physics
+	branch = gz-physics6
+[submodule "workspace/src/gz-plugin"]
+	path = workspace/src/gz-plugin
+	url = https://github.com/gazebosim/gz-plugin
+	branch = gz-plugin2
+[submodule "workspace/src/gz-rendering"]
+	path = workspace/src/gz-rendering
+	url = https://github.com/gazebosim/gz-rendering
+	branch = gz-rendering7
+[submodule "workspace/src/gz-sensors"]
+	path = workspace/src/gz-sensors
+	url = https://github.com/gazebosim/gz-sensors
+	branch = gz-sensors7
+[submodule "workspace/src/gz-sim"]
+	path = workspace/src/gz-sim
+	url = https://github.com/gazebosim/gz-sim
+	branch = gz-sim7
+[submodule "workspace/src/gz-tools"]
+	path = workspace/src/gz-tools
+	url = https://github.com/gazebosim/gz-tools
+	branch = gz-tools2
+[submodule "workspace/src/gz-transport"]
+	path = workspace/src/gz-transport
+	url = https://github.com/gazebosim/gz-transport
+	branch = gz-transport12
+[submodule "workspace/src/gz-utils"]
+	path = workspace/src/gz-utils
+	url = https://github.com/gazebosim/gz-utils
+	branch = gz-utils2
+[submodule "workspace/src/sdformat"]
+	path = workspace/src/sdformat
+	url = https://github.com/gazebosim/sdformat
+	branch = sdf13

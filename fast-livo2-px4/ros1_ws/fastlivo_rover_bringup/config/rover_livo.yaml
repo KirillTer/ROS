@@ -1,0 +1,105 @@
+# FAST-LIVO2 parameters for the PX4/gz rover_ackermann_livo.
+#
+# Sensor layout in model.sdf:
+#   base_link origin : IMU   (pose 0 0 0)
+#   (0.2, 0, 0.4)    : gpu_lidar_vlp16  (identity rotation)
+#   (0.2, 0, 0.3)    : camera_front     (identity rotation)
+#
+# All poses are in the base_link frame. See the SDF for authoritative values.
+
+common:
+  img_topic: "/rover/camera/image_raw"
+  lid_topic: "/rover/lidar_points"
+  imu_topic: "/rover/imu"
+  img_en: 1
+  lidar_en: 1
+  ros_driver_bug_fix: false
+
+extrin_calib:
+  # LiDAR origin expressed in IMU frame. Rotations are identity.
+  extrinsic_T: [0.2, 0.0, 0.4]
+  extrinsic_R: [1, 0, 0,
+                0, 1, 0,
+                0, 0, 1]
+  # Camera origin expressed in LiDAR frame; camera is 0.1 m below the lidar.
+  # NOTE: this treats camera body frame == lidar body frame (both +X forward).
+  # If the optical-frame (z-forward, x-right, y-down) convention is wanted,
+  # switch Rcl to the body->optical rotation. Easy to tune post-smoke-test.
+  Rcl: [1, 0, 0,
+        0, 1, 0,
+        0, 0, 1]
+  Pcl: [0.0, 0.0, -0.1]
+
+time_offset:
+  imu_time_offset: 0.0
+  img_time_offset: 0.0
+  exposure_time_init: 0.0
+
+preprocess:
+  point_filter_num: 1
+  filter_size_surf: 0.2
+  lidar_type: 2     # VELO16
+  scan_line: 16
+  blind: 0.4
+
+vio:
+  max_iterations: 5
+  outlier_threshold: 1000
+  img_point_cov: 100
+  patch_size: 8
+  patch_pyrimid_level: 4
+  normal_en: true
+  raycast_en: false
+  inverse_composition_en: false
+  exposure_estimate_en: false
+  inv_expo_cov: 0.1
+
+imu:
+  imu_en: true
+  imu_int_frame: 30
+  # IIM42653-modeled noise from the SDF is low; bump a bit for robustness.
+  acc_cov: 0.1
+  gyr_cov: 0.01
+  b_acc_cov: 0.0001
+  b_gyr_cov: 0.0001
+
+lio:
+  max_iterations: 5
+  dept_err: 0.02
+  beam_err: 0.05
+  min_eigen_value: 0.0025
+  voxel_size: 0.5
+  max_layer: 2
+  max_points_num: 50
+  layer_init_num: [5, 5, 5, 5, 5]
+
+local_map:
+  map_sliding_en: true
+  half_map_size: 100
+  sliding_thresh: 8
+
+uav:
+  imu_rate_odom: false
+  gravity_align_en: false
+
+publish:
+  dense_map_en: true
+  pub_effect_point_en: false
+  pub_plane_en: false
+  pub_scan_num: 1
+  blind_rgb_points: 0.0
+
+evo:
+  seq_name: "rover_sim"
+  pose_output_en: false
+
+pcd_save:
+  pcd_save_en: false
+  type: 0
+  colmap_output_en: false
+  filter_size_pcd: 0.15
+  interval: -1
+
+image_save:
+  img_save_en: false
+  interval: 1

@@ -1,0 +1,37 @@
+<launch>
+  <!--
+    FAST-LIVO2 launcher for the in-container PX4/gz rover.
+
+    PX4 SITL + gz-sim must already be running (started by start_sim.sh or
+    equivalent). This launch starts only the ROS1 side:
+      1) gz_ros1_bridge_node  (subscribes via gz-transport on loopback;
+                               republishes to /rover/*)
+      2) fastlivo_mapping     (consumes /rover/*, publishes odometry + map)
+      3) rviz (optional)
+  -->
+
+  <arg name="rviz"  default="false"/>
+  <arg name="world" default="rover_livo"/>
+  <arg name="model" default="rover_ackermann_livo"/>
+
+  <node pkg="gz_ros1_bridge" type="gz_ros1_bridge_node"
+        name="gz_ros1_bridge" output="screen">
+    <param name="world" value="$(arg world)"/>
+    <param name="model" value="$(arg model)"/>
+    <param name="frame_imu"    value="imu_link"/>
+    <param name="frame_lidar"  value="lidar_link"/>
+    <param name="frame_camera" value="camera_link"/>
+  </node>
+
+  <rosparam command="load"
+            file="$(find fastlivo_rover_bringup)/config/rover_livo.yaml"/>
+  <node pkg="fast_livo" type="fastlivo_mapping" name="laserMapping" output="screen">
+    <rosparam command="load"
+              file="$(find fastlivo_rover_bringup)/config/camera_rover.yaml"/>
+  </node>
+
+  <group if="$(arg rviz)">
+    <node pkg="rviz" type="rviz" name="rviz"
+          args="-d $(find fast_livo)/rviz_cfg/fast_livo2.rviz"/>
+  </group>
+</launch>

@@ -1,0 +1,43 @@
+# macOS
+.DS_Store
+
+# Editor / tools
+.claude/
+.vscode/
+.idea/
+
+# Already excluded
+FAST-LIVO2/
+
+# ROS 2 / colcon workspace artifacts
+workspace/build/
+workspace/install/
+workspace/log/
+
+# Generic build / cache directories
+**/build/
+**/install/
+**/log/
+**/.cache/
+
+# CMake
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+
+# Compiled artifacts
+*.o
+*.obj
+*.a
+*.so
+*.so.*
+*.dylib
+*.dll
+*.exe
